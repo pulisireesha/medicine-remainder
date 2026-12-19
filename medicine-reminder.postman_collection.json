@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "Medicine Reminder API",
+    "description": "Postman collection for testing the Medicine Reminder MERN Stack backend APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "medicineId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/"
+      }
+    },
+    {
+      "name": "2. Register User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Pooja\",\n  \"email\": \"pooja@example.com\",\n  \"password\": \"password123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Login User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "  pm.collectionVariables.set('token', json.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"pooja@example.com\",\n  \"password\": \"password123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Add Medicine",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.medicine && json.medicine._id) {",
+              "  pm.collectionVariables.set('medicineId', json.medicine._id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/medicines",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medicineName\": \"Paracetamol\",\n  \"dosage\": \"500 mg\",\n  \"date\": \"2026-12-19\",\n  \"time\": \"08:00\",\n  \"notes\": \"After breakfast\",\n  \"status\": \"Pending\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. View All Medicines",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/medicines"
+      }
+    },
+    {
+      "name": "6. View Today's Medicines",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/medicines?date=2026-12-19"
+      }
+    },
+    {
+      "name": "7. View Single Medicine",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/medicines/{{medicineId}}"
+      }
+    },
+    {
+      "name": "8. Edit Medicine",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/medicines/{{medicineId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medicineName\": \"Paracetamol\",\n  \"dosage\": \"650 mg\",\n  \"date\": \"2026-12-19\",\n  \"time\": \"09:00\",\n  \"notes\": \"After lunch\",\n  \"status\": \"Pending\"\n}"
+        }
+      }
+    },
+    {
+      "name": "9. Mark Medicine as Taken",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/medicines/{{medicineId}}/taken"
+      }
+    },
+    {
+      "name": "10. Protected Route Test (No Token)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/medicines"
+      }
+    },
+    {
+      "name": "11. Delete Medicine",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/medicines/{{medicineId}}"
+      }
+    }
+  ]
+}
