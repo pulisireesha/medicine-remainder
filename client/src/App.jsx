@@ -1,63 +1,78 @@
-import React from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import ProtectedRoute from "./components/ProtectedRoute";
-import Register from "./pages/Register";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import AddMedicine from "./pages/AddMedicine";
-import EditMedicine from "./pages/EditMedicine";
-import MyMedicines from "./pages/MyMedicines";
-import { getToken } from "./utils/api";
 
-export default function App() {
-  const isAuthenticated = Boolean(getToken());
+const API_URL = "https://medicine-remainder-backend-6e20.onrender.com";
 
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />
-          }
-        />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
+const TOKEN_KEY = "token";
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/add-medicine"
-          element={
-            <ProtectedRoute>
-              <AddMedicine />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/edit-medicine/:id"
-          element={
-            <ProtectedRoute>
-              <EditMedicine />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/medicines"
-          element={
-            <ProtectedRoute>
-              <MyMedicines />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
-  );
-}
+// Get authentication token
+export const getToken = () => {
+  return localStorage.getItem(TOKEN_KEY);
+};
+
+// Save authentication token
+export const setToken = (token) => {
+  localStorage.setItem(TOKEN_KEY, token);
+};
+
+// Remove authentication token
+export const removeToken = () => {
+  localStorage.removeItem(TOKEN_KEY);
+};
+
+// Common API request function
+export const apiRequest = async (endpoint, options = {}) => {
+  try {
+    const token = getToken();
+
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Something went wrong");
+    }
+
+    return data;
+  } catch (error) {
+    console.error("API Error:", error.message);
+    throw error;
+  }
+};
+
+// GET request
+export const apiGet = (endpoint) => {
+  return apiRequest(endpoint, {
+    method: "GET",
+  });
+};
+
+// POST request
+export const apiPost = (endpoint, body) => {
+  return apiRequest(endpoint, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+};
+
+// PUT request
+export const apiPut = (endpoint, body) => {
+  return apiRequest(endpoint, {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+};
+
+// DELETE request
+export const apiDelete = (endpoint) => {
+  return apiRequest(endpoint, {
+    method: "DELETE",
+  });
+};
+
+export default API_URL;
